@@ -78,41 +78,27 @@ The app uses a **hybrid styling approach**:
 
 ### CI/CD via GitHub Actions (Required)
 
-**IMPORTANT: Always use CI/CD for deployment. Do NOT use `aws s3 sync` commands directly.**
+**IMPORTANT: Always use CI/CD for deployment. Do NOT run `wrangler pages deploy` by hand except to recover from a broken pipeline.**
 
 Deployment is automated via GitHub Actions (`.github/workflows/deploy.yml`):
 - Triggers on push to `main` branch
-- Builds the Next.js static site
-- Syncs to S3 bucket automatically
-- Requires secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+- Builds the Next.js static export (`out/`)
+- Deploys `out/` to Cloudflare Pages with `cloudflare/wrangler-action`
+- Requires secrets: `CLOUDFLARE_API_TOKEN` (Pages edit), `CLOUDFLARE_ACCOUNT_ID`
 
 **To deploy: Just commit and push to `main` branch. GitHub Actions handles the rest.**
 
-### S3 Configuration (Reference Only)
+### Cloudflare Pages
 
-- Bucket: `richie-liu.com`
-- Region: `ap-northeast-1`
-- Type: Static website hosting
+- Account: `Rich.liu627@gmail.com's Account` (`ff40a176757c2c01f3a345dcc5fcfbce`), not the Novus Technology account
+- Project: `richie-liu` (`richie-liu.pages.dev`), production branch `main`
+- Custom domains: `richie-liu.com`, `www.richie-liu.com`
+- DNS zone `richie-liu.com` lives in the same Cloudflare account (domain registered at Cloudflare)
+- Pages serves `/resume` from `resume.html` natively, so no URL-rewrite function is needed
 
-### CloudFront Configuration
+With several Cloudflare accounts logged in, set `CLOUDFLARE_ACCOUNT_ID=ff40a176757c2c01f3a345dcc5fcfbce` before running wrangler locally.
 
-- Distribution ID: `E198OF3F75433Q`
-- Domain: `d3qohzxcv73fr3.cloudfront.net`
-- Aliases: `richie-liu.com`, `www.richie-liu.com`
-
-**CloudFront Function** (`cloudfront/url-rewrite-html.js`):
-- Rewrites URLs without extensions to `.html` (e.g., `/resume` → `/resume.html`)
-- Required for S3 static hosting with clean URLs
-- Function ARN: `arn:aws:cloudfront::070576557102:function/url-rewrite-html`
-
-### AWS CLI Usage
-
-**IMPORTANT: When using AWS CLI commands for this project, always use the profile `my-profile`:**
-
-```bash
-aws s3 ls s3://richie-liu.com --profile my-profile
-aws cloudfront create-invalidation --distribution-id E198OF3F75433Q --profile my-profile
-```
+The site previously ran on S3 + CloudFront + WAF; those AWS resources were retired in December 2026.
 
 ## Key Features
 
